@@ -191,9 +191,11 @@ footer b{color:#fff;font:700 22px Newsreader,Georgia,serif}
 <label>Nama<input id="n" autocomplete="name"></label>
 <label>No. telefon<input id="t" type="tel" autocomplete="tel"></label>
 <label>Jenis perkhidmatan<select id="s"><option>Pemindahan pesakit</option><option>Pemindahan hospital</option><option>Standby acara</option><option>Standby perubatan</option></select></label>
-<label>Dari (lokasi ambil)<input id="a"></label>
+<label>Dari (lokasi ambil)<input id="a" placeholder="Alamat atau nama tempat"></label>
+<button type="button" id="loc" style="min-height:46px;border:1.5px solid #d5dede;background:#f7f9f9;color:#0b1b33;border-radius:12px;font:600 15px Inter,sans-serif;cursor:pointer">Guna lokasi semasa saya</button>
+<small id="locmsg" style="color:#5a6672;margin-top:-6px"></small>
 <label>Ke (lokasi hantar / lokasi acara)<input id="b"></label>
-<label>Tarikh dan masa<input id="d" placeholder="cth. 20 Dis, 9 pagi"></label>
+<label>Tarikh dan masa<input id="d" type="datetime-local"></label>
 <label>Catatan (pilihan)<textarea id="c"></textarea></label>
 <a id="go" class="btn wa" href="#" target="_blank" rel="noopener">Hantar melalui WhatsApp</a>
 </form>
@@ -215,13 +217,17 @@ footer b{color:#fff;font:700 22px Newsreader,Georgia,serif}
 (function(){
 var ids=["n","t","s","a","b","d","c"],go=document.getElementById("go");
 function v(i){return document.getElementById(i).value.trim()||"-"}
+var pin="";
+function fd(){var x=document.getElementById("d").value;if(!x)return "-";try{return new Date(x).toLocaleString("ms-MY",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return x}}
 function upd(){
 var m="Salam, saya nak tempah perkhidmatan ambulans.\n"+
 "Nama: "+v("n")+"\nTelefon: "+v("t")+"\nPerkhidmatan: "+v("s")+
-"\nDari: "+v("a")+"\nKe: "+v("b")+"\nTarikh/masa: "+v("d")+"\nCatatan: "+v("c");
+"\nDari: "+v("a")+(pin?"\nPin lokasi: "+pin:"")+"\nKe: "+v("b")+"\nTarikh/masa: "+fd()+"\nCatatan: "+v("c");
 go.href="https://wa.me/60172877176?text="+encodeURIComponent(m);
 }
 ids.forEach(function(i){var e=document.getElementById(i);e.addEventListener("input",upd);e.addEventListener("change",upd)});
+var lb=document.getElementById("loc"),lm=document.getElementById("locmsg");
+lb.addEventListener("click",function(){if(!navigator.geolocation){lm.textContent="Peranti ini tidak menyokong lokasi. Sila taip alamat.";return}lm.textContent="Mengesan lokasi...";navigator.geolocation.getCurrentPosition(function(p){pin="https://maps.google.com/?q="+p.coords.latitude+","+p.coords.longitude;lm.textContent="Lokasi dikesan dan akan disertakan dalam mesej.";upd()},function(){lm.textContent="Lokasi tidak dapat dikesan. Sila taip alamat sahaja."},{enableHighAccuracy:true,timeout:10000})});
 go.addEventListener("click",upd);upd();
 })();
 </script>
